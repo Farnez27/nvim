@@ -1,1 +1,12 @@
+# macOS
 .DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+*.lnk
+
+# Neovim swap/backup files (just in case)
+*.swp
+*.swo
+*~
