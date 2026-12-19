@@ -75,3 +75,10 @@ autocmd("TermOpen", {
 	group = "Random",
 	command = "setlocal nonumber norelativenumber signcolumn=no",
 })
+
+vim.opt.undofile = true -- save undo history
+local keyset = vim.keymap.set
+keyset("i", ",", ",<C-g>U")
+keyset("i", ".", ".<C-g>U")
+keyset("i", "!", "!<C-g>U")
+keyset("i", "?", "?<C-g>U")
