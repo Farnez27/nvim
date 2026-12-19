@@ -30,7 +30,7 @@ return {
 		lazy = false,
 		keys = {
 			{ "<space>-", "<cmd>Oil<CR>", desc = "Open parent directory (Oil)" },
-			{ "<space>o", "<cmd>50vsplit | Oil<CR>", desc = "Oil in 50-column vertical split" },
+			{ "<space>o", "<cmd>leftabove 50vsplit | Oil<CR>", desc = "Oil in 50-column vertical split" },
 			{
 				"<space>nw",
 				function()

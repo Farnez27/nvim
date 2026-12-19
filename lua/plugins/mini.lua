@@ -8,10 +8,4 @@ return {
 			statusline.setup({ use_icons = true })
 		end,
 	},
-	{
-		"nvim-mini/mini.pairs",
-		version = "*",
-		event = "InsertEnter",
-		opts = {},
-	},
 }

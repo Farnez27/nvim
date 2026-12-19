@@ -18,7 +18,6 @@ return {
 				-- macOS: Sioyek
 				vim.g.vimtex_view_method = "sioyek"
 				vim.g.vimtex_view_sioyek_options = "--reuse-window --nofocus"
-				vim.g.vimtex_view_automatic = 0
 			end
 			vim.g.vimtex_compiler_latexmk = {
 				-- Windows uses out_dir so .pdf and .synctex.gz stay together in build/
@@ -57,53 +56,6 @@ return {
 					end
 				end,
 			})
-			if vim.fn.has("mac") == 1 then
-				local opened_pdfs = {}
-				vim.api.nvim_create_autocmd("User", {
-					group = vim.api.nvim_create_augroup("SioyekFollowLastChange", { clear = true }),
-					pattern = "VimtexEventCompileSuccess",
-					callback = function()
-						local ok, pdf = pcall(vim.fn.eval, "b:vimtex.out()")
-						if not ok or not pdf or pdf == "" then
-							pdf = vim.fn.expand("%:p:r") .. ".pdf"
-						end
-						if vim.fn.filereadable(pdf) ~= 1 then
-							return
-						end
-
-						local tex = vim.fn.expand("%:p")
-						local line = vim.fn.line("'.") -- line of your most recent change
-						if line <= 0 then
-							line = vim.fn.line(".") -- fallback to cursor line
-						end
-
-						vim.fn.jobstart({ "synctex", "view", "-i", string.format("%d:0:%s", line, tex), "-o", pdf }, {
-							stdout_buffered = true,
-							on_stdout = function(_, data)
-								local page
-								for _, l in ipairs(data or {}) do
-									local p = l:match("^Page:(%d+)")
-									if p then
-										page = p
-										break
-									end
-								end
-
-								if page then
-									opened_pdfs[pdf] = true
-									vim.fn.jobstart(
-										{ "sioyek", "--reuse-window", "--nofocus", "--page", page, pdf },
-										{ detach = true }
-									)
-								elseif not opened_pdfs[pdf] then
-									opened_pdfs[pdf] = true
-									vim.fn.jobstart({ "sioyek", "--reuse-window", "--nofocus", pdf }, { detach = true })
-								end
-							end,
-						})
-					end,
-				})
-			end
 		end,
 	},
 }
