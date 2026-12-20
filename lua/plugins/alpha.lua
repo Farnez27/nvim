@@ -42,7 +42,9 @@ return {
 			end
 		end
 
-		-- Load alpha with the correctly modified Theta config
+		dashboard.section_mru.val[3].val = function()
+			return { dashboard.mru(0, nil, 10) }
+		end -- Load alpha with the correctly modified Theta config
 		alpha.setup(dashboard.config)
 	end,
 }
