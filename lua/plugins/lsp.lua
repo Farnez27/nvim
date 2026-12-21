@@ -1,61 +1,59 @@
 return {
 	{
 		"neovim/nvim-lspconfig",
-		dependencies = { 'saghen/blink.cmp' },
+		dependencies = { "saghen/blink.cmp" },
 		config = function()
-			local capabilities = require('blink.cmp').get_lsp_capabilities()
+			local capabilities = require("blink.cmp").get_lsp_capabilities()
 
 			-- 1. Lua LSP config
-			vim.lsp.config('lua_ls', { -- vim.lsp.config here just activates the lsp
+			vim.lsp.config("lua_ls", { -- vim.lsp.config here just activates the lsp
 				capabilities = capabilities,
-				cmd = { 'lua-language-server' }, -- This tells cmd the name of the lsp that it's looking for I think
-				filetypes = { 'lua' }, --This is getting nvim to ONLY activate the function when the file is a lua file
+				cmd = { "lua-language-server" }, -- This tells cmd the name of the lsp that it's looking for I think
+				filetypes = { "lua" }, --This is getting nvim to ONLY activate the function when the file is a lua file
 				on_init = function(client)
 					if client.workspace_folders then
 						local path = client.workspace_folders[1].name
 						if
-							path ~= vim.fn.stdpath('config')
-							and (
-								vim.uv.fs_stat(path .. '/.luarc.json')
-								or vim.uv.fs_stat(path .. '/.luarc.jsonc')
-							)
+							path ~= vim.fn.stdpath("config")
+							and (vim.uv.fs_stat(path .. "/.luarc.json") or vim.uv.fs_stat(path .. "/.luarc.jsonc"))
 						then
 							return
 						end
 					end
-					client.config.settings.Lua = vim.tbl_deep_extend(
-						'force',
-						client.config.settings.Lua or {},
-						{
-							runtime = {
-								version = 'LuaJIT',
-								path = {
-									'lua/?.lua',
-									'lua/?/init.lua',
-								},
+					client.config.settings.Lua = vim.tbl_deep_extend("force", client.config.settings.Lua or {}, {
+						runtime = {
+							version = "LuaJIT",
+							path = {
+								"lua/?.lua",
+								"lua/?/init.lua",
 							},
-							workspace = {
-								checkThirdParty = false,
-								library = {
-									vim.env.VIMRUNTIME,
-								},
+						},
+						workspace = {
+							checkThirdParty = false,
+							library = {
+								vim.env.VIMRUNTIME,
 							},
-						}
-					)
+						},
+					})
 				end,
 				settings = {
 					Lua = {},
 				},
 			})
-			vim.lsp.enable('lua_ls')
+			vim.lsp.enable("lua_ls")
 
 			-- 2. Python LSP config
-			vim.lsp.config('pyright', {
+			local venv_name = ".venv" -- Change this to your home venv folder name (e.g. "venv", ".venv")
+			local is_win = vim.fn.has("win32") == 1
+			local home_python = vim.fn.expand("~/" .. venv_name .. (is_win and "/Scripts/python.exe" or "/bin/python"))
+
+			vim.lsp.config("pyright", {
 				capabilities = capabilities,
-				cmd = { 'pyright-langserver', '--stdio' },
-				filetypes = { 'python' },
+				cmd = { "pyright-langserver", "--stdio" },
+				filetypes = { "python" },
 				settings = {
 					python = {
+						pythonPath = vim.fn.filereadable(home_python) == 1 and home_python or nil,
 						analysis = {
 							autoSearchPaths = true,
 							useLibraryCodeForTypes = true,
@@ -65,13 +63,13 @@ return {
 					},
 				},
 			})
-			vim.lsp.enable('pyright')
+			vim.lsp.enable("pyright")
 
 			-- 3. LaTeX LSP config
-			vim.lsp.config('texlab', {
+			vim.lsp.config("texlab", {
 				capabilities = capabilities,
-				cmd = { 'texlab' },
-				filetypes = { 'tex', 'bib' },
+				cmd = { "texlab" },
+				filetypes = { "tex", "bib" },
 				settings = {
 					texlab = {
 						build = {
@@ -80,7 +78,7 @@ return {
 					},
 				},
 			})
-			vim.lsp.enable('texlab')
+			vim.lsp.enable("texlab")
 
 			-- These are the shared configs for all lsps
 			-- vim.api.nvim_create_autocmd('LspAttach', {
@@ -122,10 +120,10 @@ return {
 			-- 		end
 			-- 	end,
 			-- })
-			vim.lsp.enable('lua_ls')
+			vim.lsp.enable("lua_ls")
 			vim.diagnostic.config({
 				virtual_text = {
-					prefix = '■', -- or '●' or whatever symbol you like
+					prefix = "■", -- or '●' or whatever symbol you like
 					spacing = 4,
 				},
 				signs = true,
@@ -133,9 +131,9 @@ return {
 				update_in_insert = false,
 			})
 
-			vim.keymap.set('n', 'K', vim.lsp.buf.hover, {})
-			vim.keymap.set('n', 'gd', vim.lsp.buf.definition, {})
-			vim.keymap.set({ 'n' }, '<space>ca', vim.lsp.buf.code_action, {})
+			vim.keymap.set("n", "K", vim.lsp.buf.hover, {})
+			vim.keymap.set("n", "gd", vim.lsp.buf.definition, {})
+			vim.keymap.set({ "n" }, "<space>ca", vim.lsp.buf.code_action, {})
 		end,
 	},
 }

@@ -132,3 +132,9 @@ vim.api.nvim_create_autocmd("FileType", {
 		end)
 	end,
 })
+
+vim.keymap.set("n", "<leader>cf", function()
+	local name = vim.fn.expand("%:t")
+	vim.fn.setreg("+", name)
+	vim.notify("Copied filename: " .. name)
+end, { desc = "Copy file name" })
