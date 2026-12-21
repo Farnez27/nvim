@@ -87,12 +87,16 @@ keyset("i", "?", "?<C-g>U")
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = "python",
 	once = true,
-	callback = function()
+	callback = function(args)
 		local is_win = vim.fn.has("win32") == 1
 		local venv = vim.fn.expand("~/.venv")
 		if vim.fn.isdirectory(venv) ~= 1 then
 			return
 		end
+
+		-- Get the directory of the opened file (fall back to cwd for unsaved buffers)
+		local buf_name = vim.api.nvim_buf_get_name(args.buf)
+		local file_dir = buf_name ~= "" and vim.fn.fnamemodify(buf_name, ":p:h") or vim.fn.getcwd()
 
 		if is_win then
 			venv = venv:gsub("/", "\\")
@@ -105,9 +109,11 @@ vim.api.nvim_create_autocmd("FileType", {
 		vim.env.VIRTUAL_ENV = venv
 		vim.env.PATH = bin_dir .. path_sep .. vim.env.PATH
 
-		-- Open a bottom terminal split, activate the venv, and jump back to your code
+		-- Open a bottom terminal split in file_dir, activate the venv, and jump back
 		vim.schedule(function()
-			vim.cmd("botright 12split | terminal")
+			vim.cmd("botright 12split")
+			vim.cmd("lcd " .. vim.fn.fnameescape(file_dir))
+			vim.cmd("terminal")
 
 			local cmd
 			if is_win then
