@@ -82,3 +82,47 @@ keyset("i", ",", ",<C-g>U")
 keyset("i", ".", ".<C-g>U")
 keyset("i", "!", "!<C-g>U")
 keyset("i", "?", "?<C-g>U")
+
+-- For python
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "python",
+	once = true,
+	callback = function()
+		local is_win = vim.fn.has("win32") == 1
+		local venv = vim.fn.expand("~/.venv")
+		if vim.fn.isdirectory(venv) ~= 1 then
+			return
+		end
+
+		if is_win then
+			venv = venv:gsub("/", "\\")
+		end
+
+		local bin_dir = is_win and (venv .. "\\Scripts") or (venv .. "/bin")
+		local path_sep = is_win and ";" or ":"
+
+		-- Set env vars so Neovim & your Python LSP recognize the venv
+		vim.env.VIRTUAL_ENV = venv
+		vim.env.PATH = bin_dir .. path_sep .. vim.env.PATH
+
+		-- Open a bottom terminal split, activate the venv, and jump back to your code
+		vim.schedule(function()
+			vim.cmd("botright 12split | terminal")
+
+			local cmd
+			if is_win then
+				local shell = vim.o.shell:lower()
+				if shell:find("pwsh") or shell:find("powershell") then
+					cmd = '& "' .. bin_dir .. '\\Activate.ps1"; Clear-Host\r\n'
+				else
+					cmd = '"' .. bin_dir .. '\\activate.bat" && cls\r\n'
+				end
+			else
+				cmd = 'source "' .. bin_dir .. '/activate" && clear\n'
+			end
+
+			vim.fn.chansend(vim.b.terminal_job_id, cmd)
+			vim.cmd("wincmd p")
+		end)
+	end,
+})
