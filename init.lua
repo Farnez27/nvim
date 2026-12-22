@@ -83,20 +83,48 @@ keyset("i", ".", ".<C-g>U")
 keyset("i", "!", "!<C-g>U")
 keyset("i", "?", "?<C-g>U")
 
+-- Helper: find project-local .venv / venv first, then fall back to ~/.venv
+local function find_python_venv(start_dir, is_win)
+	local py_rel = is_win and "Scripts/python.exe" or "bin/python"
+
+	-- Search upward from the file's directory (stopping before ~)
+	local matches = vim.fs.find({ ".venv", "venv" }, {
+		path = start_dir,
+		upward = true,
+		stop = vim.fn.expand("~"),
+		type = "directory",
+	})
+
+	for _, dir in ipairs(matches) do
+		if vim.fn.executable(dir .. "/" .. py_rel) == 1 then
+			return dir
+		end
+	end
+
+	-- Fallback to global ~/.venv
+	local global_venv = vim.fn.expand("~/.venv")
+	if vim.fn.executable(global_venv .. "/" .. py_rel) == 1 then
+		return global_venv
+	end
+
+	return nil
+end
+
 -- For python
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = "python",
 	once = true,
 	callback = function(args)
 		local is_win = vim.fn.has("win32") == 1
-		local venv = vim.fn.expand("~/.venv")
-		if vim.fn.isdirectory(venv) ~= 1 then
-			return
-		end
 
 		-- Get the directory of the opened file (fall back to cwd for unsaved buffers)
 		local buf_name = vim.api.nvim_buf_get_name(args.buf)
 		local file_dir = buf_name ~= "" and vim.fn.fnamemodify(buf_name, ":p:h") or vim.fn.getcwd()
+
+		local venv = find_python_venv(file_dir, is_win)
+		if not venv then
+			return
+		end
 
 		if is_win then
 			venv = venv:gsub("/", "\\")
@@ -108,6 +136,7 @@ vim.api.nvim_create_autocmd("FileType", {
 		-- Set env vars so Neovim & your Python LSP recognize the venv
 		vim.env.VIRTUAL_ENV = venv
 		vim.env.PATH = bin_dir .. path_sep .. vim.env.PATH
+		vim.notify("Using Python venv: " .. venv, vim.log.levels.INFO)
 
 		-- Open a bottom terminal split in file_dir, activate the venv, and jump back
 		vim.schedule(function()
